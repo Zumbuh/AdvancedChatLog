@@ -17,13 +17,10 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.registry.BuiltinRegistries;
-import net.minecraft.registry.DynamicRegistryManager;
-import net.minecraft.text.Style;
-import net.minecraft.text.Text;
-import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.Component;
 
-import static fi.dy.masa.malilib.util.JsonUtils.GSON;
+import static fi.dy.masa.malilib.util.data.json.JsonUtils.GSON;
 import static java.awt.SystemColor.text;
 
 
@@ -44,10 +41,10 @@ public class LogChatMessageSerializer implements IJsonSave<LogChatMessage> {
         return style;
     }
 
-    private Text transfer(Text text) {
-        Text base = Text.empty();
-        for (Text t : text.getSiblings()) {
-            Text newT = Text.literal(t.getString()).fillStyle(cleanStyle(t.getStyle()));
+    private Component transfer(Component text) {
+        Component base = Component.empty();
+        for (Component t : text.getSiblings()) {
+            Component newT = Component.literal(t.getString()).withStyle(cleanStyle(t.getStyle()));
             base.getSiblings().add(newT);
         }
         return base;
@@ -61,8 +58,8 @@ public class LogChatMessageSerializer implements IJsonSave<LogChatMessage> {
 
 
         // Deserialize the Text objects
-        Text display = GSON.fromJson(obj.get("display"), Text.class);
-        Text original = GSON.fromJson(obj.get("original"), Text.class);
+        Component display = GSON.fromJson(obj.get("display"), Component.class);
+        Component original = GSON.fromJson(obj.get("original"), Component.class);
 
         int stacks = obj.get("stacks").getAsByte();
         ChatMessage message =
@@ -84,9 +81,9 @@ public class LogChatMessageSerializer implements IJsonSave<LogChatMessage> {
         json.addProperty("stacks", chat.getStacks());
 
         // Convert Text to JSON and add to the JSON object
-        Text display = null;
+        Component display = null;
         json.add("display", GSON.toJsonTree(transfer(chat.getDisplayText())));
-        Text original = null;
+        Component original = null;
         json.add("original", GSON.toJsonTree(transfer(chat.getOriginalText())));
 
         return json;

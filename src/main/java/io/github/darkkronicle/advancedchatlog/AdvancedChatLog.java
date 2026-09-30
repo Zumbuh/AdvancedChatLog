@@ -12,7 +12,7 @@ import io.github.darkkronicle.advancedchatcore.ModuleHandler;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.core.LoggerContext;
@@ -42,7 +42,7 @@ public class AdvancedChatLog implements ClientModInitializer {
     }
 
     private static void setupLogger() {
-        File dir = FileUtils.getMinecraftDirectory().toPath().resolve("chatlogs").toFile();
+        File dir = FileUtils.getMinecraftDirectory().resolve("chatlogs").toFile();
         dir.mkdirs();
         CHAT_LOGGER = LoggerFactory.getLogger("chat");
         LogManager.getLogger("chat");
@@ -74,7 +74,7 @@ public class AdvancedChatLog implements ClientModInitializer {
         loggerContext.updateLoggers();
     }
 
-    public static void logChatMessage(Text text) {
+    public static void logChatMessage(Component text) {
         if (ChatLogData.isLoading()) {
             return;
         }
