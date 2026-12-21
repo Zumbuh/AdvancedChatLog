@@ -2,7 +2,7 @@ import javax.net.ssl.HttpsURLConnection
 import java.nio.file.Files
 
 plugins {
-	id 'net.fabricmc.fabric-loom' version '1.17.+'
+	id 'net.fabricmc.fabric-loom' version '1.20.+'
 	id 'maven-publish'
 	id 'io.freefair.lombok' version '8.13.1'
 	id 'com.diffplug.spotless' version '5.17.1'

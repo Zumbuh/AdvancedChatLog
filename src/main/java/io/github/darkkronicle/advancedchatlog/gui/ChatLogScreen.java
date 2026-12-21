@@ -9,7 +9,9 @@ package io.github.darkkronicle.advancedchatlog.gui;
 
 import io.github.darkkronicle.advancedchatcore.util.CursorUtil;
 import java.util.Optional;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
+import fi.dy.masa.malilib.util.input.ScanCodes;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.FormattedCharSequence;
 import fi.dy.masa.malilib.render.GuiContext;
@@ -26,6 +28,8 @@ import io.github.darkkronicle.advancedchatcore.gui.ContextMenu;
 import io.github.darkkronicle.advancedchatcore.util.Colors;
 import io.github.darkkronicle.advancedchatcore.util.FindType;
 import io.github.darkkronicle.advancedchatcore.util.SearchUtils;
+import io.github.darkkronicle.advancedchatcore.mixin.MixinGuiGraphicsInvoker;
+import io.github.darkkronicle.advancedchatcore.util.TextUtil;
 import io.github.darkkronicle.advancedchatlog.AdvancedChatLog;
 import io.github.darkkronicle.advancedchatlog.ChatLogData;
 import io.github.darkkronicle.advancedchatlog.config.ChatLogConfigStorage;
@@ -113,7 +117,7 @@ public class ChatLogScreen extends GuiBase {
         addButton(
                 searchType,
                 ((button, mouseButton) -> {
-                    if (mouseButton == 0) {
+                    if (mouseButton == ScanCodes.OFFSET_MOUSE_LEFT) {
                         findType = findType.cycle(true);
                     } else {
                         findType = findType.cycle(false);
@@ -146,7 +150,7 @@ public class ChatLogScreen extends GuiBase {
         if (super.onMouseClicked(click, doubleClick)) {
             return true;
         }
-        if (mouseButton == 1) {
+        if (mouseButton == InputConstants.MOUSE_BUTTON_RIGHT) {
             createContextMenu(mouseX, mouseY);
             return true;
         }
@@ -316,6 +320,9 @@ public class ChatLogScreen extends GuiBase {
         if (hovered != null && hovered.getClickEvent() != null) {
             CursorUtil.requestCursor(context, CursorTypes.POINTING_HAND);
         }
+        if (hovered != null) {
+            ((MixinGuiGraphicsInvoker) context).invokeComponentHoverEffect(this.font, hovered, mouseX, mouseY);
+        }
         if (menu != null) {
             menu.render(GuiContext.fromGuiGraphics(context), mouseX, mouseY, true);
         }
@@ -358,24 +365,6 @@ public class ChatLogScreen extends GuiBase {
         });
         menu = new ContextMenu(mouseX, mouseY, actions, () -> menu = null);
     }
-    private Style getStyleAt(Component text, int x) {
-        if (x < 0) {
-            return null;
-        }
-        float[] width = new float[] {0.0F};
-        Style[] found = new Style[1];
-        text.visit((style, string) -> {
-            for (int i = 0; i < string.length(); i++) {
-                width[0] += this.font.width(FormattedCharSequence.forward(string.substring(i, i + 1), style));
-                if (width[0] > x) {
-                    found[0] = style;
-                    return FormattedText.STOP_ITERATION;
-                }
-            }
-            return Optional.empty();
-        }, Style.EMPTY);
-        return found[0];
-    }
 
 
     public Style getHoverStyle(double mouseX, double mouseY) {
@@ -398,7 +387,7 @@ public class ChatLogScreen extends GuiBase {
             }
             if (y <= mouseY && y + lineHeight >= mouseY) {
                 ChatMessage.AdvancedChatLine line = renderLines.get(i);
-                return getStyleAt(line.getText(), (int) mouseX);
+                return TextUtil.getStyleAt(this.font, line.getText(), (int) mouseX);
             }
             y += lineHeight;
         }

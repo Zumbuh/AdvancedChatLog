@@ -11,7 +11,7 @@ import net.minecraft.client.input.KeyEvent;
 import fi.dy.masa.malilib.gui.GuiTextFieldGeneric;
 import java.util.function.Consumer;
 import net.minecraft.client.gui.Font;
-import org.lwjgl.glfw.GLFW;
+import fi.dy.masa.malilib.util.input.ScanCodes;
 
 public class TextFieldRunnable extends GuiTextFieldGeneric {
 
@@ -33,7 +33,7 @@ public class TextFieldRunnable extends GuiTextFieldGeneric {
         if (super.keyPressed(input)) {
             return true;
         }
-        if (input.key() == GLFW.GLFW_KEY_ENTER) {
+        if (input.key() == ScanCodes.SCAN_RETURN) {
             onApply.accept(this);
             return true;
         }
